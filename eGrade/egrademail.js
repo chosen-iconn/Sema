@@ -7,7 +7,7 @@
  *   URL -> your tiny proxy (see resend-proxy-worker.js), e.g.
  *          "https://egrade-resend-proxy.YOURNAME.workers.dev"
  */
-const ENDPOINT = "https://sema.egrade.co.ke/eGrade/mail.html";
+const ENDPOINT = "/api/send-email";
 const FROM = "eGrade <no-reply@mail.egrade.co.ke>";
 
 function layout(title, body, preheader) {
@@ -83,12 +83,13 @@ async function sendTestEmail(template, to, apiKey) {
       headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({ from: FROM, to: [to], subject: "[Test] " + tpl.subject, html: tpl.html }),
     });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) return { ok: false, message: data.message || "Resend error (" + res.status + ")" };
+    const text = await res.text();
+    let data = {}; try { data = JSON.parse(text); } catch (e) {}
+    if (!res.ok) return { ok: false, message: (data.message || text.slice(0, 150)) + " [" + res.status + "]" };
     return { ok: true, message: "Sent (id: " + data.id + ")" };
   } catch (e) {
     const hint = ENDPOINT
-      ? "Could not reach your proxy. Check the ENDPOINT URL."
+      ? "Could not reach /api/send-email. Check that api/send-email.js is deployed."
       : "Browser blocked the call (CORS). Deploy resend-proxy-worker.js and set ENDPOINT.";
     return { ok: false, message: e.message + ". " + hint };
   }
@@ -124,4 +125,3 @@ document.querySelectorAll("button[data-template]").forEach((b) =>
   b.addEventListener("click", () => run([b.dataset.template]))
 );
 $("sendAll").addEventListener("click", () => run(["welcome", "results", "reset"]));
-                 
