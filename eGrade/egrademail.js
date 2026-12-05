@@ -7,7 +7,7 @@
  *   URL -> your tiny proxy (see resend-proxy-worker.js), e.g.
  *          "https://egrade-resend-proxy.YOURNAME.workers.dev"
  */
-const ENDPOINT = "";
+const ENDPOINT = "https://sema.egrade.co.ke/eGrade/mail.html";
 const FROM = "eGrade <no-reply@mail.egrade.co.ke>";
 
 function layout(title, body, preheader) {
