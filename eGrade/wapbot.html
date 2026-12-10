@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>eGrade WhatsApp Console</title>
+<style>
+:root{--g:#0b6e4f;--g2:#25d366;--bg:#f0f2f5;--panel:#fff;--tx:#111b21;--mut:#667781;--line:#e9edef;--out:#d9fdd3;--in:#fff;--chat:#efeae2;--blue:#53bdeb}
+@media(prefers-color-scheme:dark){:root{--bg:#0b141a;--panel:#111b21;--tx:#e9edef;--mut:#8696a0;--line:#222d34;--out:#005c4b;--in:#202c33;--chat:#0b141a}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.app{display:grid;grid-template-columns:360px 1fr;height:100%;max-width:1400px;margin:auto;background:var(--panel);box-shadow:0 0 40px #0002}
+.side{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+.top{background:var(--g);color:#fff;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+.top h1{font-size:17px;flex:1;line-height:1.15}.top small{display:block;font-weight:400;opacity:.8;font-size:11.5px}
+.ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.ib:hover{background:#fff2}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:#fff3}
+.badge.live{background:var(--g2);color:#04301f;font-weight:600}
+.search{padding:8px 12px}.search input{width:100%;padding:9px 14px;border-radius:10px;border:0;background:var(--bg);color:var(--tx);font:inherit}
+.list{overflow:auto;flex:1}
+.row{display:flex;gap:12px;padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--line);align-items:center}
+.row:hover,.row.on{background:var(--bg)}
+.av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600}
+.row .m{flex:1;min-width:0}.row .n{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.row .n span{font-weight:400;font-size:11.5px;color:var(--mut)}
+.row .l{display:flex;justify-content:space-between;color:var(--mut);font-size:13.5px;gap:8px}
+.row .l p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.un{background:var(--g2);color:#04301f;font-size:11.5px;font-weight:700;border-radius:99px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
+.main{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--chat)}
+.hd{background:var(--panel);padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.hd .t{flex:1;min-width:0}.hd b{display:block}.hd small{color:var(--mut)}
+.back{display:none}
+.msgs{flex:1;overflow:auto;padding:14px 8%;display:flex;flex-direction:column;gap:4px;background-image:radial-gradient(#0000000a 1px,transparent 1px);background-size:18px 18px}
+.b{max-width:min(78%,520px);padding:6px 9px 4px;border-radius:9px;box-shadow:0 1px 1px #0002;word-wrap:break-word;animation:pop .18s ease}
+@keyframes pop{from{transform:translateY(6px);opacity:0}}
+.b.in{align-self:flex-start;background:var(--in);border-top-left-radius:2px}
+.b.out{align-self:flex-end;background:var(--out);border-top-right-radius:2px}
+.b .ft{float:right;margin:6px 0 0 10px;font-size:11px;color:var(--mut);white-space:nowrap}
+.rd{color:var(--blue)}.fl{color:#e53935}
+.day{align-self:center;background:var(--panel);color:var(--mut);font-size:12px;padding:3px 10px;border-radius:8px;margin:6px 0}
+.att{display:flex;gap:10px;align-items:center;background:#0000000d;padding:9px;border-radius:7px;margin-bottom:4px;min-width:210px}
+.att i{font-style:normal;font-size:26px}.att b{display:block;font-size:13.5px;word-break:break-all}.att small{color:var(--mut)}
+.b img{max-width:100%;border-radius:7px;display:block;margin-bottom:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line);align-items:center}
+.chips em{font-style:normal;font-size:11.5px;color:var(--mut);flex:none}
+.chip{flex:none;padding:7px 13px;border-radius:99px;border:1px solid var(--g);color:var(--g);font-size:13.5px;background:var(--panel)}
+.chip:hover{background:var(--g);color:#fff}
+@media(prefers-color-scheme:dark){.chip{color:var(--g2);border-color:var(--g2)}}
+.pend{display:none;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.pend.show{display:flex}.pend input{flex:1;min-width:180px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
+.comp{display:flex;gap:8px;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--panel);align-items:flex-end}
+.comp textarea{flex:1;resize:none;max-height:120px;padding:10px 14px;border-radius:20px;border:0;background:var(--bg);color:var(--tx);font:inherit;outline:0}
+.send{background:var(--g);color:#fff;width:42px;height:42px;border-radius:50%;font-size:18px}
+.empty{margin:auto;text-align:center;color:var(--mut);padding:30px}
+.typing{align-self:flex-start;background:var(--in);padding:9px 13px;border-radius:9px;display:flex;gap:4px}
+.typing s{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bl 1s infinite}.typing s:nth-child(2){animation-delay:.15s}.typing s:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25;transform:translateY(-3px)}}
+dialog{border:0;border-radius:16px;padding:20px;width:min(460px,94vw);background:var(--panel);color:var(--tx);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog h2{margin-bottom:4px}dialog p{color:var(--mut);font-size:13px;margin-bottom:12px}
+dialog label{display:block;font-size:12.5px;font-weight:600;margin:10px 0 4px}
+.f{display:flex;gap:6px}.f input{flex:1;min-width:0}
+dialog input{padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;width:100%}
+.btn{padding:10px 16px;border-radius:9px;background:var(--g);color:#fff;font-weight:600}.btn.s{background:var(--bg);color:var(--tx);border:1px solid var(--line);font-weight:500;flex:none}
+.acts{display:flex;gap:8px;margin-top:16px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111b21;color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90vw}.toast.on{opacity:1}
+@media(max-width:800px){.app{grid-template-columns:1fr}.main{display:none}.app.open .side{display:none}.app.open .main{display:flex}.back{display:grid}.msgs{padding:12px 10px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side">
+    <div class="top">
+      <div style="font-size:24px">🎓</div>
+      <h1>eGrade WhatsApp<small id="sub">Demo mode · sample data</small></h1>
+      <button class="ib" id="auto" title="Auto-play demo">▶</button>
+      <button class="ib" id="newc" title="New chat">＋</button>
+      <button class="ib" id="cfg" title="Connect API key">⚙</button>
+    </div>
+    <div class="search"><input id="q" placeholder="Search chats"></div>
+    <div class="list" id="list"></div>
+  </aside>
+  <section class="main" id="main">
+    <div class="hd" id="hd"></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="chips" id="chips" style="display:none"></div>
+    <div class="pend" id="pend"></div>
+    <div class="comp">
+      <button class="ib" id="clip" title="Attach file">📎</button>
+      <input type="file" id="file" hidden>
+      <textarea id="in" rows="1" placeholder="Type a message"></textarea>
+      <button class="send" id="send">➤</button>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <h2>Connect Reawap</h2>
+  <p>Paste an API key (<code>rw_live_…</code>) to send real WhatsApp messages. It stays in memory only and is gone when you close this tab. Revoke it after testing.</p>
+  <label>API key</label>
+  <div class="f"><input id="key" type="password" placeholder="rw_live_xxxxxxxx" autocomplete="off"><button class="btn s" id="paste">📋 Paste</button><button class="btn s" id="eye">👁</button></div>
+  <label>Base URL (optional)</label>
+  <input id="base" value="https://reawap.com/api/v1">
+  <p style="margin-top:8px">If your browser blocks the request (CORS), point the Base URL at your own small proxy. Reawap recommends calling the API from a server.</p>
+  <div class="acts"><button class="btn s" id="demo">Back to demo</button><button class="btn s" id="close">Cancel</button><button class="btn" id="go">Test &amp; go live</button></div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>esc(s).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/(^|\s)_([^_\n]+)_/g,'$1<i>$2</i>').replace(/\n/g,'<br>');
+const tm=d=>new Date(d).toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
+const ago=m=>new Date(Date.now()-m*6e4).toISOString();
+const uid=()=>'egrade-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+const cols=['#128c7e','#6a5acd','#d9534f','#e08a00','#1e88e5','#8e24aa','#00897b'];
+const col=s=>cols[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%cols.length];
+const ini=s=>s.replace(/\(.*\)/,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'#';
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3200)};
+
+/* ---------- sample data ---------- */
+const KIDS={A:{n:'Wanjiru',cls:'Form 2 East',adm:'4521',fee:[38500,30000],sc:{Mathematics:78,English:71,Kiswahili:82,Chemistry:66,Biology:74,History:69},pos:'7 of 46',att:'94% (47/50 days)',tt:['8:00 Mathematics','9:20 English','10:40 Break','11:10 Chemistry','12:30 Kiswahili','1:10 Lunch','2:00 Games']},
+ B:{n:'Brian',cls:'Grade 6 Blue',adm:'3310',fee:[25000,25000],sc:{Mathematics:88,English:80,Kiswahili:85,Science:79,'Social Studies':83,CRE:90},pos:'3 of 52',att:'98% (49/50 days)',tt:['8:00 Maths','9:00 Science','10:00 Break','10:30 English','11:30 Art & Craft','12:30 Lunch','2:00 Music']}};
+const KES=n=>'KES '+n.toLocaleString('en-KE');
+const grade=n=>n>=80?'A':n>=75?'A-':n>=70?'B+':n>=65?'B':n>=60?'B-':n>=55?'C+':'C';
+const MENU="*eGrade School Portal* 🎓\nKaribu! Reply with a number:\n\n1️⃣ Fee balance\n2️⃣ Exam results\n3️⃣ Attendance\n4️⃣ Today's timetable\n5️⃣ School events\n6️⃣ Report card (PDF)\n7️⃣ Talk to a teacher";
+const MENU_CH=['1 Fee balance','2 Exam results','3 Attendance','4 Timetable','5 School events','6 Report card','7 Talk to a teacher'];
+const KID_CH=['A Wanjiru','B Brian','0 Main menu'], END_CH=['0 Main menu','2 Exam results','6 Report card'];
+
+function seed(){const M=(dir,text,m,st='read',att)=>({id:uid(),dir,text,ts:ago(m),status:st,att});
+ return [
+ {id:'c1',name:'Grace Achieng (Parent)',phone:'+254712345678',bot:1,unread:0,chips:null,msgs:[]},
+ {id:'c2',name:'Hassan Ali (Parent)',phone:'+254722001122',bot:1,unread:2,chips:MENU_CH,msgs:[M('in','Hello, how much is left on Brian\'s fees?',42),M('out',MENU,41),M('in','menu',3,'received')]},
+ {id:'c3',name:'Peter Otieno (Parent)',phone:'+254733445566',bot:1,unread:0,chips:MENU_CH,msgs:[M('out','*Notice:* Term 3 closing day is Friday 20 Nov. Parents are invited to the prize-giving at 10:00 AM. 🏆',1500),M('in','Asante, we will attend.',1490),M('out',MENU,1488)]},
+ {id:'c4',name:'Mr. Kamau (Teacher)',phone:'+254700112233',unread:1,msgs:[M('in','Please share the Form 2 East marks sheet before 4 PM.',95,'received'),M('out','Sure, sending it now.',90),M('out','Form2East_Marks.xlsx',89,'read',{name:'Form2East_Marks.xlsx',size:'84 KB',kind:'file'}),M('in','Received, thanks! 👍',70,'received'),M('in','Also remind me about Friday\'s staff meeting.',12,'received')]},
+ {id:'c5',name:'Faith Wambui (Student)',phone:'+254711778899',unread:0,msgs:[M('in','Hi, which room is the Chemistry exam in?',300),M('out','*Lab 2*, 8:00 AM on Monday. Bring your calculator. 🧪',295,'read'),M('in','Thank you!',290)]}
+ ]}
+
+/* ---------- state ---------- */
+const S={mode:'demo',key:'',base:'https://reawap.com/api/v1',chats:seed(),cur:'c1',pend:null,typing:{},auto:false,poll:null,q:''};
+const cur=()=>S.chats.find(c=>c.id===S.cur);
+
+/* ---------- chatbot ---------- */
+function bot(c,raw){
+ const t=raw.trim().toLowerCase();
+ if(!t||/^(hi|hello|hey|habari|menu|start|0)/.test(t)) return {msgs:[{text:MENU}],chips:MENU_CH,step:null};
+ if(c.step){const k=KIDS[t[0].toUpperCase()];
+  if(!k) return {msgs:[{text:'Please pick *A* (Wanjiru) or *B* (Brian), or reply 0 for the menu.'}],chips:KID_CH,step:c.step};
+  return {...detail(c.step,k),step:null}}
+ const n=t[0];
+ if('26 4'.includes(n)&&n!==' ') return {msgs:[{text:'Which child? 👨‍👩‍👧\n\n*A* Wanjiru (Form 2 East)\n*B* Brian (Grade 6 Blue)'}],chips:KID_CH,step:{'2':'results','4':'tt','6':'report'}[n]};
+ if('1357'.includes(n)) return detail({'1':'fees','3':'att','5':'events','7':'teacher'}[n]);
+ return {msgs:[{text:"Sorry, I didn't get that 🙈\n\n"+MENU}],chips:MENU_CH,step:null};
+}
+function detail(s,k){
+ if(s==='fees'){const l=Object.values(KIDS).map(x=>{const b=x.fee[0]-x.fee[1];return `*${x.n}* (${x.adm})\nBilled ${KES(x.fee[0])} · Paid ${KES(x.fee[1])}\n${b?'⚠️ Balance *'+KES(b)+'*':'✅ Fully paid'}`}).join('\n\n');
+  return {msgs:[{text:'💰 *Fee statement – Term 3*\n\n'+l},{text:'Pay via M-Pesa: Paybill *400200*, account = admission number.'}],chips:END_CH}}
+ if(s==='results'){const e=Object.entries(k.sc),m=(e.reduce((a,[,v])=>a+v,0)/e.length).toFixed(1);
+  return {msgs:[{text:`📊 *${k.n} – End of Term 3*\n\n`+e.map(([a,v])=>`${a}: *${v}* (${grade(v)})`).join('\n')+`\n\nMean: *${m}* (${grade(m)})\nClass position: *${k.pos}*`}],chips:END_CH}}
+ if(s==='att') return {msgs:[{text:'🗓 *Attendance – Term 3*\n\n'+Object.values(KIDS).map(x=>`${x.n}: *${x.att}*`).join('\n')}],chips:END_CH};
+ if(s==='tt') return {msgs:[{text:`🕗 *${k.n}'s timetable – today*\n\n`+k.tt.join('\n')}],chips:END_CH};
+ if(s==='events') return {msgs:[{text:'📅 *Upcoming events*\n\n• 14 Dec – Science fair\n• 18 Dec – Sports day\n• 20 Dec – Prize giving, 10 AM\n• 6 Jan – Term 1 opens'}],chips:END_CH};
+ if(s==='report') return {msgs:[{text:`Here is ${k.n}'s report card 📄`,att:{name:`${k.n}_Term3_Report.pdf`,size:'212 KB',kind:'file'}}],chips:END_CH};
+ if(s==='teacher') return {msgs:[{text:'Connecting you to a teacher… 👩🏾‍🏫'}],chips:['0 Main menu'],later:'Hello, this is *Mr. Kamau* (Class Teacher). How can I help you today?'};
+}
+
+/* ---------- messaging core ---------- */
+function add(c,m){m.id=m.id||uid();m.ts=m.ts||new Date().toISOString();c.msgs.push(m);if(m.dir==='in'&&c.id!==S.cur)c.unread++;render();return m}
+function simStatus(m){const st=['sent','delivered','read'];st.forEach((s,i)=>setTimeout(()=>{m.status=s;render()},700*(i+1)))}
+async function botSays(c,r){
+ for(const m of r.msgs){S.typing[c.id]=1;render();await sleep(800+Math.min(m.text.length*8,1100));S.typing[c.id]=0;
+  const x=add(c,{dir:'out',text:m.text,att:m.att,status:'sent'});simStatus(x)}
+ c.chips=r.chips;render();
+ if(r.later){await sleep(2200);S.typing[c.id]=1;render();await sleep(1400);S.typing[c.id]=0;simStatus(add(c,{dir:'out',text:r.later,status:'sent'}))}
+}
+async function parentSays(c,text){
+ add(c,{dir:'in',text,status:'received'});c.chips=null;render();
+ const r=bot(c,text);c.step=r.step||null;await sleep(500);await botSays(c,r);
+}
+async function autoplay(){
+ if(S.auto){S.auto=false;$('#auto').textContent='▶';return}
+ if(S.mode!=='demo')return toast('Auto-play works in demo mode');
+ S.auto=true;$('#auto').textContent='⏸';open('c1');
+ const script=['Hi','1','0','2','A','0','4','B','0','5','6','A','7'];
+ for(const s of script){if(!S.auto)break;await sleep(1800);if(!S.auto)break;await parentSays(S.chats.find(c=>c.id==='c1'),s)}
+ S.auto=false;$('#auto').textContent='▶';
+}
+
+/* ---------- live API ---------- */
+async function api(path,o={}){
+ const r=await fetch(S.base+path,{...o,headers:{Authorization:'Bearer '+S.key,'Content-Type':'application/json',...(o.headers||{})}});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error((d.code||r.status)+': '+(d.message||'Request failed')+(r.status===429?' (rate limited, slow down)':''));
+ return d;
+}
+const mapMsg=m=>({id:m.id,dir:m.direction==='inbound'?'in':'out',text:m.text,ts:m.createdAt,status:m.status,
+ att:m.media?{name:m.media.fileName,size:m.media.size?Math.round(m.media.size/1024)+' KB':'',kind:(m.media.mimetype||'').startsWith('image')?'image':'file',mid:m.id}:null});
+async function loadChats(){
+ const {data}=await api('/chats?status=open&limit=50');
+ data.forEach(x=>{let c=S.chats.find(c=>c.id===x.id);
+  if(!c){c={id:x.id,name:x.contact.name||'+'+x.contact.phone,phone:'+'+x.contact.phone,msgs:[]};S.chats.push(c)}
+  c.unread=x.id===S.cur?0:x.unreadCount;c.last=x.lastMessagePreview;c.lastAt=x.lastMessageAt});
+ render();
+}
+async function loadMsgs(c){
+ if(!c||c.local)return;
+ const {data}=await api(`/chats/${c.id}/messages?limit=40`);
+ c.msgs=data.reverse().map(mapMsg);render();
+ if(c.unread){c.unread=0;api(`/chats/${c.id}/read`,{method:'POST'}).catch(()=>{})}
+}
+async function tick(){if(S.mode!=='live')return;try{await loadChats();await loadMsgs(cur())}catch(e){toast(e.message)}}
+async function goLive(){
+ S.key=$('#key').value.trim();S.base=$('#base').value.trim().replace(/\/$/,'');
+ if(!S.key)return toast('Paste your API key first');
+ if(!S.key.startsWith('rw_live_'))toast('Key does not start with rw_live_, trying anyway');
+ try{const n=await api('/number');
+  S.mode='live';S.auto=false;S.chats=[];S.cur=null;clearInterval(S.poll);
+  $('#dlg').close();$('#sub').innerHTML=`<span class="badge live">LIVE</span> ${esc(n.name||'')} ${esc(n.phone?'+'+n.phone:'')} · ${esc(n.status)}`;
+  await loadChats();render();S.poll=setInterval(tick,5000);toast('Connected ✔');
+ }catch(e){toast(e.message.includes('Failed to fetch')?'Network/CORS blocked. Use a proxy Base URL.':e.message)}
+}
+function backDemo(){clearInterval(S.poll);S.mode='demo';S.key='';$('#key').value='';S.chats=seed();S.cur='c1';$('#sub').textContent='Demo mode · sample data';$('#dlg').close();render()}
+
+async function send(){
+ const c=cur();if(!c)return;const text=$('#in').value.trim(),p=S.pend;
+ if(!text&&!p)return;
+ if(S.mode==='live'&&p&&!/^https:\/\//.test(p.url||''))return toast('Add a public https link for the file (Reawap fetches files by URL)');
+ const m={dir:'out',text,status:'queued',att:p?{name:p.file.name,size:Math.max(1,Math.round(p.file.size/1024))+' KB',kind:p.file.type.startsWith('image/')?'image':'file',url:p.blob}:null};
+ $('#in').value='';$('#in').style.height='';S.pend=null;add(c,m);renderPend();
+ if(S.mode==='demo'){simStatus(m);return}
+ const type=!p?'text':p.file.type.startsWith('image/')?'image':p.file.type.startsWith('video/')?'video':p.file.type.startsWith('audio/')?'audio':'document';
+ const body={to:c.phone,text:text||undefined};
+ if(p)Object.assign(body,{type,mediaUrl:p.url,fileName:p.file.name});
+ if(!p&&!text)return;
+ try{const r=await api('/messages',{method:'POST',headers:{'Idempotency-Key':m.id},body:JSON.stringify(body)});
+  m.id=r.id;m.status=r.status;if(c.local){c.id=r.chatId||c.id;S.cur=c.id;c.local=0}
+ }catch(e){m.status='failed';toast(e.message)}
+ render();
+}
+
+/* ---------- render ---------- */
+const tick1=s=>({queued:'🕓',sent:'✓',delivered:'✓✓',read:'<span class="rd">✓✓</span>',failed:'<span class="fl">❗</span>'}[s]||'');
+function lastOf(c){const m=c.msgs[c.msgs.length-1];return m?(m.att&&!m.text?'📎 '+m.att.name:m.text):(c.last||'')}
+function render(){
+ const L=$('#list'),q=S.q.toLowerCase();
+ L.innerHTML=S.chats.filter(c=>!q||c.name.toLowerCase().includes(q)||c.phone.includes(q)).sort((a,b)=>new Date(b.msgs.at(-1)?.ts||b.lastAt||0)-new Date(a.msgs.at(-1)?.ts||a.lastAt||0))
+ .map(c=>{const m=c.msgs.at(-1);return `<div class="row ${c.id===S.cur?'on':''}" data-id="${c.id}"><div class="av" style="background:${col(c.name)}">${esc(ini(c.name))}</div><div class="m"><div class="n">${esc(c.name)}<span>${m?tm(m.ts):c.lastAt?tm(c.lastAt):''}</span></div><div class="l"><p>${esc(lastOf(c)).slice(0,60)}</p>${c.unread?`<div class="un">${c.unread}</div>`:''}</div></div></div>`}).join('')||'<div class="empty">No chats yet.<br>Tap ＋ to start one.</div>';
+ const c=cur();
+ if(!c){$('#hd').innerHTML='';$('#msgs').innerHTML='<div class="empty"><div style="font-size:48px">💬</div><h3>eGrade WhatsApp Console</h3><p>Select a chat or start a new one.</p></div>';$('#chips').style.display='none';return}
+ $('#hd').innerHTML=`<button class="ib back" id="bk">←</button><div class="av" style="background:${col(c.name)}">${esc(ini(c.name))}</div><div class="t"><b>${esc(c.name)}</b><small>${S.typing[c.id]?'typing…':esc(c.phone)}</small></div>`;
+ $('#bk').onclick=()=>$('#app').classList.remove('open');
+ const box=$('#msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+ let day='',h='';
+ c.msgs.forEach(m=>{const d=new Date(m.ts).toDateString();if(d!==day){day=d;h+=`<div class="day">${d===new Date().toDateString()?'Today':new Date(m.ts).toLocaleDateString('en-KE',{day:'numeric',month:'short'})}</div>`}
+  const a=m.att?(m.att.kind==='image'&&m.att.url?`<img src="${m.att.url}" alt="">`:`<div class="att" ${m.att.mid?`data-dl="${m.att.mid}"`:''}><i>${m.att.kind==='image'?'🖼':'📄'}</i><div><b>${esc(m.att.name)}</b><small>${esc(m.att.size||'')}</small></div></div>`):'';
+  h+=`<div class="b ${m.dir}">${a}${m.text?fmt(m.text):''}<span class="ft">${tm(m.ts)} ${m.dir==='out'?tick1(m.status):''}</span><div style="clear:both"></div></div>`});
+ if(S.typing[c.id])h+='<div class="typing"><s></s><s></s><s></s></div>';
+ box.innerHTML=h||'<div class="empty">No messages yet. Say hello 👋</div>';
+ if(atEnd||c._f!==c.id){box.scrollTop=box.scrollHeight;c._f=c.id}
+ const ch=$('#chips');
+ if(S.mode==='demo'&&c.bot&&c.chips){ch.style.display='flex';ch.innerHTML='<em>Reply as parent:</em>'+c.chips.map(x=>`<button class="chip">${esc(x)}</button>`).join('');ch.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.auto=false;$('#auto').textContent='▶';parentSays(c,b.textContent)})}
+ else ch.style.display='none';
+}
+function renderPend(){const p=S.pend,e=$('#pend');
+ if(!p){e.className='pend';e.innerHTML='';return}
+ e.className='pend show';
+ e.innerHTML=`📎 <b>${esc(p.file.name)}</b> <small>${Math.round(p.file.size/1024)} KB</small>`+(S.mode==='live'?`<input id="purl" placeholder="Public https link to this file (required)" value="${esc(p.url||'')}">`:'')+`<button class="ib" id="px">✕</button>`;
+ $('#px').onclick=()=>{S.pend=null;renderPend()};
+ const u=$('#purl');if(u)u.oninput=()=>p.url=u.value.trim();
+}
+function open(id){S.cur=id;const c=cur();if(c){c.unread=0;if(S.mode==='live')loadMsgs(c)}$('#app').classList.add('open');render()}
+
+/* ---------- events ---------- */
+$('#list').onclick=e=>{const r=e.target.closest('.row');if(r)open(r.dataset.id)};
+$('#q').oninput=e=>{S.q=e.target.value;render()};
+$('#send').onclick=send;
+$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&innerWidth>800){e.preventDefault();send()}};
+let lt=0;$('#in').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px';
+ const c=cur();if(S.mode==='live'&&c&&!c.local&&Date.now()-lt>4000){lt=Date.now();api(`/chats/${c.id}/typing`,{method:'POST',body:JSON.stringify({state:'typing'})}).catch(()=>{})}};
+$('#clip').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>16*1048576)toast('Reawap accepts files up to 16 MB');S.pend={file:f,blob:URL.createObjectURL(f),url:''};renderPend();e.target.value=''};
+$('#cfg').onclick=()=>$('#dlg').showModal();
+$('#close').onclick=()=>$('#dlg').close();
+$('#go').onclick=goLive;$('#demo').onclick=backDemo;
+$('#eye').onclick=()=>{const k=$('#key');k.type=k.type==='password'?'text':'password'};
+$('#paste').onclick=async()=>{try{$('#key').value=(await navigator.clipboard.readText()).trim();toast('Key pasted')}catch{$('#key').focus();toast('Clipboard blocked: long-press the field and paste')}};
+$('#auto').onclick=autoplay;
+$('#msgs').onclick=async e=>{const a=e.target.closest('[data-dl]');if(!a||S.mode!=='live')return;
+ try{const r=await fetch(`${S.base}/messages/${a.dataset.dl}/media`,{headers:{Authorization:'Bearer '+S.key}});if(!r.ok)throw new Error('Download failed');
+  const u=URL.createObjectURL(await r.blob()),l=document.createElement('a');l.href=u;l.download=a.querySelector('b').textContent;l.click()}catch(x){toast(x.message)}};
+$('#newc').onclick=()=>{const p=prompt('WhatsApp number (e.g. +254712345678):');if(!p)return;const n=prompt('Contact name (optional):')||p;
+ const phone=p.startsWith('+')?p:'+'+p.replace(/^0/,'254').replace(/\D/g,'');
+ const c={id:'n'+Date.now(),name:n,phone,msgs:[],unread:0,local:S.mode==='live'?1:0};S.chats.push(c);open(c.id)};
+
+render();
+if(innerWidth>800)open('c1');
+setTimeout(()=>{if(S.mode==='demo'&&!S.auto&&cur()?.id==='c1'&&!cur().msgs.length)autoplay()},1500);
+</script>
+</body>
+</html>
